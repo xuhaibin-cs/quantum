@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A NumPy quantum state-vector simulator and interactive visualization lab."
+    />
+    <title>MiniQuantum Lab</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="eyebrow">NUMPY STATE-VECTOR SIMULATOR</p>
+          <h1>MiniQuantum Lab</h1>
+        </div>
+      </div>
+      <div class="header-metrics" id="headerMetrics"></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">QUANTUM COMPUTING, MADE VISIBLE</p>
+          <h2>Build a circuit. Step through the state.</h2>
+          <p>
+            Explore superposition, phase, interference and entanglement through the actual
+            amplitudes computed by a small NumPy simulator.
+          </p>
+        </div>
+        <div class="experiment-picker">
+          <label for="experimentSelect">Experiment preset</label>
+          <select id="experimentSelect"></select>
+        </div>
+      </section>
+
+      <nav class="study-nav" aria-label="Research modules">
+        <button class="study-tab active" data-study-tab="circuit">01–02 Foundations & Entanglement</button>
+        <button class="study-tab" data-study-tab="measurement">03 Measurement & Noise</button>
+        <button class="study-tab" data-study-tab="algorithms">04 Quantum Algorithms</button>
+        <button class="study-tab" data-study-tab="tensor">05 Tensor Networks</button>
+        <button class="study-tab" data-study-tab="benchmark">06 Performance Research</button>
+      </nav>
+
+      <section class="curriculum-strip" id="curriculumStrip"></section>
+
+      <section class="study-view active" data-study-view="circuit">
+        <section class="status" id="status">Loading experiment...</section>
+
+        <section class="layout">
+        <aside class="panel builder-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CIRCUIT BUILDER</p>
+              <h3>Quantum Circuit</h3>
+            </div>
+            <button class="ghost small" id="clearBtn">Clear</button>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span>Qubits</span>
+              <select id="qubitCount">
+                <option value="1">1 qubit</option>
+                <option value="2">2 qubits</option>
+                <option value="3">3 qubits</option>
+              </select>
+            </label>
+            <label>
+              <span>Shots</span>
+              <input id="shots" type="number" min="1" max="100000" value="1024" />
+            </label>
+          </div>
+
+          <div class="gate-palette">
+            <p class="section-label">ADD QUANTUM GATE</p>
+            <div class="gate-grid" id="gatePalette"></div>
+          </div>
+
+          <div class="gate-options" id="gateOptions">
+            <label>
+              <span>Target</span>
+              <select id="targetQubit"></select>
+            </label>
+            <label id="controlField">
+              <span>Control</span>
+              <select id="controlQubit"></select>
+            </label>
+            <label id="thetaField">
+              <span>Angle θ</span>
+              <select id="thetaValue">
+                <option value="0.7853981633974483">π / 4</option>
+                <option value="1.0471975511965976">π / 3</option>
+                <option value="1.5707963267948966">π / 2</option>
+                <option value="3.141592653589793">π</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="operation-list" id="operationList"></div>
+          <button class="primary run-button" id="runBtn">Run Circuit</button>
+        </aside>
+
+        <section class="main-column">
+          <section class="panel circuit-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">EXECUTION TRACE</p>
+                <h3>State Evolution</h3>
+              </div>
+              <div class="step-controls">
+                <button class="ghost square" id="prevStep" aria-label="Previous step">←</button>
+                <span id="stepLabel">0 / 0</span>
+                <button class="ghost square" id="nextStep" aria-label="Next step">→</button>
+              </div>
+            </div>
+            <div class="circuit-wrap">
+              <svg id="circuitSvg" role="img" aria-label="Quantum circuit"></svg>
+            </div>
+            <input id="stepSlider" class="step-slider" type="range" min="0" max="0" value="0" />
+            <div class="step-description" id="stepDescription"></div>
+          </section>
+
+          <section class="visual-grid">
+            <section class="panel bloch-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">SINGLE-QUBIT VIEW</p>
+                  <h3>Bloch Sphere</h3>
+                </div>
+                <select id="blochQubit" class="compact-select"></select>
+              </div>
+              <canvas id="blochCanvas" width="620" height="430"></canvas>
+              <div class="bloch-readout" id="blochReadout"></div>
+            </section>
+
+            <section class="panel probability-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">BASIS STATES</p>
+                  <h3>Probability Distribution</h3>
+                </div>
+              </div>
+              <div class="probability-chart" id="probabilityChart"></div>
+            </section>
+          </section>
+        </section>
+
+        <aside class="right-column">
+          <section class="panel state-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">COMPLEX AMPLITUDES</p>
+                <h3>Quantum State</h3>
+              </div>
+            </div>
+            <div id="stateEquation" class="state-equation"></div>
+            <div id="amplitudeTable" class="amplitude-table"></div>
+          </section>
+
+          <section class="panel measure-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">MEASUREMENT</p>
+                <h3>Sampling Results</h3>
+              </div>
+            </div>
+            <div id="measurementChart" class="measurement-chart"></div>
+          </section>
+
+          <section class="concept-card" id="conceptCard"></section>
+        </aside>
+        </section>
+      </section>
+
+      <section class="study-view" data-study-view="measurement">
+        <section class="module-hero">
+          <div>
+            <p class="eyebrow">STAGE 03 · MEASUREMENT AND MIXED STATES</p>
+            <h2>From pure-state collapse to open systems</h2>
+            <p>Observe how a partial measurement selects one branch, then use density matrices to study classical mixtures and quantum noise that a single state vector cannot describe.</p>
+          </div>
+        </section>
+        <section class="research-grid two-column">
+          <section class="panel research-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">PARTIAL MEASUREMENT</p><h3>Bell-State Collapse</h3></div>
+              <button class="primary compact-action" id="measureBtn">Measure</button>
+            </div>
+            <div class="research-controls">
+              <label><span>Measured qubit</span><select id="measureQubit"><option value="0">q0</option><option value="1">q1</option></select></label>
+              <label><span>Forced outcome</span><select id="measureOutcome"><option value="">Random</option><option value="0">0</option><option value="1">1</option></select></label>
+            </div>
+            <div class="compare-states">
+              <div><span class="section-label">BEFORE MEASUREMENT</span><div id="measureBefore" class="mini-bars"></div></div>
+              <div><span class="section-label">AFTER MEASUREMENT</span><div id="measureAfter" class="mini-bars"></div></div>
+            </div>
+            <div class="result-callout" id="measureSummary">Waiting for measurement.</div>
+          </section>
+
+          <section class="panel research-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">KRAUS CHANNELS</p><h3>Quantum Noise Experiment</h3></div>
+              <button class="primary compact-action" id="noiseBtn">Apply Noise</button>
+            </div>
+            <div class="research-controls three">
+              <label><span>Channel</span><select id="noiseChannel"></select></label>
+              <label><span>Initial state</span><select id="noisePreparation"><option value="plus">|+⟩</option><option value="one">|1⟩</option><option value="bell">Bell</option></select></label>
+              <label><span>Strength p</span><input id="noiseProbability" type="range" min="0" max="1" step="0.05" value="0.35" /></label>
+            </div>
+            <div class="metric-cards" id="noiseMetrics"></div>
+            <div class="density-view">
+              <div><span class="section-label">BEFORE NOISE |ρᵢⱼ|</span><div id="densityBefore" class="density-grid"></div></div>
+              <div><span class="section-label">AFTER NOISE |ρᵢⱼ|</span><div id="densityAfter" class="density-grid"></div></div>
+            </div>
+            <div class="result-callout" id="noiseSummary">Select a channel to study changes in purity and fidelity.</div>
+          </section>
+        </section>
+      </section>
+
+      <section class="study-view" data-study-view="algorithms">
+        <section class="module-hero">
+          <div>
+            <p class="eyebrow">STAGE 04 · QUANTUM ALGORITHMS</p>
+            <h2>Combine superposition, phase, and entanglement into algorithms</h2>
+            <p>Each algorithm uses the same gate and state-vector engine, exposing final probabilities, measurement statistics, and expected behavior.</p>
+          </div>
+          <div class="module-controls">
+            <label><span>Algorithm</span><select id="algorithmSelect"></select></label>
+            <label><span>Parameter</span><input id="algorithmVariant" value="" placeholder="Optional" /></label>
+            <button class="primary" id="algorithmBtn">Run Algorithm</button>
+          </div>
+        </section>
+        <section class="research-grid algorithm-layout">
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">ALGORITHM CIRCUIT</p><h3 id="algorithmTitle">Algorithm Circuit</h3></div></div>
+            <div class="algorithm-circuit"><svg id="algorithmCircuitSvg"></svg></div>
+            <div class="result-callout" id="algorithmAnalysis"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">OUTPUT DISTRIBUTION</p><h3>Result Probabilities</h3></div></div>
+            <div id="algorithmProbabilities" class="horizontal-bars"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">STEP TRACE</p><h3>State-Evolution Summary</h3></div></div>
+            <div id="algorithmSteps" class="step-list"></div>
+          </section>
+        </section>
+      </section>
+
+      <section class="study-view" data-study-view="tensor">
+        <section class="module-hero">
+          <div>
+            <p class="eyebrow">STAGE 05 · TENSOR NETWORKS</p>
+            <h2>Represent entanglement structure with an MPS</h2>
+            <p>Factor a length-2ⁿ state into a chain of rank-three tensors, control bond dimension through SVD, and inspect compression error directly.</p>
+          </div>
+          <div class="module-controls">
+            <label><span>Qubits</span><input id="mpsQubits" type="number" min="2" max="16" value="8" /></label>
+            <label><span>Maximum bond</span><input id="mpsBond" type="number" min="1" max="128" value="16" /></label>
+            <button class="primary" id="mpsBtn">Run MPS</button>
+          </div>
+        </section>
+        <section class="research-grid tensor-layout">
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">MATRIX PRODUCT STATE</p><h3>Tensor Chain</h3></div></div>
+            <div id="tensorChain" class="tensor-chain"></div>
+            <div class="metric-cards" id="mpsMetrics"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">SCHMIDT RANK</p><h3>Bond dimension</h3></div></div>
+            <div id="bondChart" class="bond-chart"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">SVD TRACE</p><h3>Decomposition and Truncation</h3></div></div>
+            <div id="svdTrace" class="step-list"></div>
+          </section>
+        </section>
+      </section>
+
+      <section class="study-view" data-study-view="benchmark">
+        <section class="module-hero">
+          <div>
+            <p class="eyebrow">STAGE 06 · RESEARCH BENCHMARK</p>
+            <h2>Compare accuracy, runtime, and memory boundaries</h2>
+            <p>Compare a full state vector and an MPS on the same nearest-neighbor GHZ circuit. The goal is to identify when each representation is appropriate, not to claim one is always faster.</p>
+          </div>
+          <div class="module-controls">
+            <label><span>Maximum qubits</span><input id="benchmarkQubits" type="number" min="2" max="16" value="12" /></label>
+            <button class="primary" id="benchmarkBtn">Run Benchmark</button>
+          </div>
+        </section>
+        <section class="panel benchmark-panel">
+          <div class="panel-heading"><div><p class="eyebrow">STATE VECTOR VS MPS</p><h3>Experimental Results</h3></div></div>
+          <div id="benchmarkSummary" class="result-callout">Run the benchmark to display results.</div>
+          <div class="benchmark-charts">
+            <div><span class="section-label">RUNTIME</span><svg id="timeChart" viewBox="0 0 680 260"></svg></div>
+            <div><span class="section-label">MEMORY USAGE</span><svg id="memoryChart" viewBox="0 0 680 260"></svg></div>
+          </div>
+          <div class="table-wrap"><table id="benchmarkTable"></table></div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
