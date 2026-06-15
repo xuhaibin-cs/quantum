@@ -89,7 +89,7 @@ $$
 
 A single-qubit gate is a `2 × 2` unitary matrix. The simulator groups amplitudes by the target bit and evaluates:
 
-$$
+```math
 \begin{bmatrix}
 \alpha'_0 \\
 \alpha'_1
@@ -100,7 +100,7 @@ U
 \alpha_0 \\
 \alpha_1
 \end{bmatrix}.
-$$
+```
 
 The probability of measuring computational basis state `|x>` follows the Born rule:
 
